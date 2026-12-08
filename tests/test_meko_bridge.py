@@ -193,7 +193,8 @@ def make_handler(state: MockMekoState):
         dp = args.get("datapack_id")
         want_prom = bool(args.get("promoted"))
         rows = [m for m in state.memories if m["datapack_id"] == dp and (m["id"] in state.promoted) == want_prom]
-        return {"results": rows, "total": len(rows), "page": 1, "page_size": 20, "total_pages": 1}
+        key = "promoted_memories" if want_prom else "memories"
+        return {key: rows, "total": len(rows), "page": 1, "page_size": 20, "total_pages": 1}
       if tool == "memory_promote":
         err = need("memory_ids")
         if err:
@@ -347,6 +348,7 @@ class MekoBridgeTests(unittest.TestCase):
     self.assertFalse(report["secret_redaction"]["ghp_token_leaked"])
     self.assertFalse(report["secret_redaction"]["demo_secret_leaked"])
     self.assertTrue(report["promotion"]["after_agent_2_codex"]["promoted"])
+    self.assertGreater(report["promotion"]["promoted_collective_count"], 0)
     self.assertTrue(report["artifacts"]["design_spec"]["verified"])
     self.assertTrue(report["artifacts"]["implementation"]["verified"])
     self.assertTrue(report["artifacts"]["review_report"]["verified"])
@@ -481,6 +483,7 @@ class LiveMekoIntegrationTests(unittest.TestCase):
     self.assertEqual(report["knowledge_base"]["indexing_state"], "completed")
     self.assertFalse(report["secret_redaction"]["ghp_token_leaked"])
     self.assertTrue(report["promotion"]["after_agent_2_codex"]["promoted"])
+    self.assertGreater(report["promotion"]["promoted_collective_count"], 0)
     self.assertTrue(report["artifacts"]["design_spec"]["verified"])
     self.assertTrue(report["artifacts"]["implementation"]["verified"])
     self.assertTrue(report["artifacts"]["review_report"]["verified"])

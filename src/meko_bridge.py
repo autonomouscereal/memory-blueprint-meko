@@ -756,7 +756,8 @@ class CrossAgentMemoryBridge:
         "memory_get_all",
         {"datapack_id": dp_id, "conversation_id": conv_id, "agent_id": agent_id, "promoted": promoted},
     )
-    rows = list(first.get("results") or first.get("memories") or [])
+    key = "promoted_memories" if promoted else "memories"
+    rows = list(first.get(key) or first.get("results") or first.get("memories") or [])
     total_pages = int(first.get("total_pages") or 1)
     for page in range(2, total_pages + 1):
       nxt = self.client.call_tool(
@@ -770,7 +771,7 @@ class CrossAgentMemoryBridge:
               "page_size": int(first.get("page_size") or 20),
           },
       )
-      rows.extend(nxt.get("results") or nxt.get("memories") or [])
+      rows.extend(nxt.get(key) or nxt.get("results") or nxt.get("memories") or [])
     return rows
 
   def recall_context(
