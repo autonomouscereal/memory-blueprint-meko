@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import http.server
 import json
+import os
 import pathlib
 import sys
 import tempfile
@@ -175,6 +176,40 @@ class MekoBridgeTests(unittest.TestCase):
     second = bridge.record_decision_and_maybe_promote(space="ple-bench", harness="codex", memory_id=mid, fact_key="ple:safety_gate")
     self.assertTrue(second["promoted"])
     self.assertEqual(self.state.promoted, [mid])
+
+
+class LiveMekoIntegrationTests(unittest.TestCase):
+  """Optional round-trip against a real Meko server (skipped unless MEKO_LIVE_URL is set).
+
+  Guards the conversation_id contract that the in-repo mock does not enforce: live Meko requires a
+  conversation_id on datapack_list/datapack_create/datapack_metrics, so a client that omits it gets
+  {error: conversation_id_required} and ensure_datapack raises KeyError('datapack_id').
+  Run with: MEKO_LIVE_URL=http://127.0.0.1:7777/mcp python -m unittest discover -s tests
+  """
+
+  def setUp(self) -> None:
+    self.url = os.environ.get("MEKO_LIVE_URL", "").strip()
+    if not self.url:
+      self.skipTest("set MEKO_LIVE_URL (e.g. http://127.0.0.1:7777/mcp) to run live Meko integration")
+    self.tmpdir = tempfile.TemporaryDirectory()
+    self.addCleanup(self.tmpdir.cleanup)
+
+  def test_live_ingest_recall_promote_roundtrip(self) -> None:
+    client = meko_bridge.MekoMCPClient(self.url)
+    client.initialize()
+    bridge = meko_bridge.CrossAgentMemoryBridge(client, pathlib.Path(self.tmpdir.name) / "spool")
+    space = f"hermes-live-{uuid.uuid4().hex[:8]}"
+
+    ing = bridge.ingest_event(
+        {"session_id": "sess-live-1", "space": space, "summary": "Live Meko round-trip marker."},
+        default_harness="claude_code",
+    )
+    self.assertEqual(ing["status"], "delivered")
+    self.assertTrue(ing.get("datapack_id"))
+
+    recalled = bridge.recall_context(space=space, harness="claude_code", query="round-trip marker")
+    # metrics must be a real payload, not the {error: conversation_id_required} sentinel.
+    self.assertNotIn("error", recalled["metrics"])
 
 
 if __name__ == "__main__":

@@ -115,6 +115,7 @@ class MekoMCPClient:
     self.timeout_sec = timeout_sec
     self._initialized = False
     self._req_id = 0
+    self._bootstrap_conversation_id: str | None = None
 
   def _post(self, payload: dict[str, Any]) -> dict[str, Any]:
     headers = {
@@ -174,15 +175,36 @@ class MekoMCPClient:
         return {"text": text}
     return result
 
+  def bootstrap_conversation_id(self, agent_id: str = "memory_blueprint") -> str:
+    """Meko requires a conversation_id on datapack_list/datapack_create (it is the caller's
+    context anchor; see upstream kode_contract_test.go). Seed one default conversation lazily so
+    ensure_datapack can run before any per-session conversation exists."""
+    if self._bootstrap_conversation_id is None:
+      created = self.call_tool(
+          "conversation_create",
+          {"agent_id": agent_id, "title": f"memory-blueprint bootstrap ({agent_id})"},
+      )
+      cid = created.get("id") or created.get("conversation_id")
+      if not cid:
+        raise RuntimeError(f"Meko conversation_create returned no id: {created!r}")
+      self._bootstrap_conversation_id = str(cid)
+    return self._bootstrap_conversation_id
+
   def ensure_datapack(self, name: str, agent_id: str, description: str = "") -> str:
-    listed = self.call_tool("datapack_list", {"query": name, "limit": 50})
+    conv_id = self.bootstrap_conversation_id(agent_id)
+    listed = self.call_tool("datapack_list", {"query": name, "limit": 50, "conversation_id": conv_id})
     rows = listed if isinstance(listed, list) else listed.get("datapacks", [])
     for row in rows:
       if row.get("datapack_name") == name or row.get("name") == name:
         return str(row["datapack_id"])
     created = self.call_tool(
         "datapack_create",
-        {"name": name, "agent_id": agent_id, "description": description or f"Shared context for {name}"},
+        {
+            "name": name,
+            "agent_id": agent_id,
+            "conversation_id": conv_id,
+            "description": description or f"Shared context for {name}",
+        },
     )
     return str(created["datapack_id"])
 
@@ -323,5 +345,5 @@ class CrossAgentMemoryBridge:
         "context_search",
         {"query": query, "datapack_id": dp_id, "agent_id": agent_id, "conversation_id": conv_id},
     )
-    metrics = self.client.call_tool("datapack_metrics", {"datapack_id": dp_id})
+    metrics = self.client.call_tool("datapack_metrics", {"datapack_id": dp_id, "conversation_id": conv_id})
     return {"search": search, "metrics": metrics}
