@@ -1,0 +1,29 @@
+{
+  "_comment": "Merge the section for each coding-agent harness into its local settings/hooks config; replace <REPO_ROOT> with the absolute path to memory-blueprint-meko.",
+  "claude_code_settings": {
+    "hooks": {
+      "UserPromptSubmit": [{"hooks": [{"type": "command", "command": "python -I -S <REPO_ROOT>/hooks/meko_spool_hook.py --event UserPromptSubmit --harness claude_code --emit-json"}]}],
+      "PostToolUse": [{"matcher": ".*", "hooks": [{"type": "command", "command": "python -I -S <REPO_ROOT>/hooks/meko_spool_hook.py --event PostToolUse --harness claude_code --emit-json"}]}],
+      "PreCompact": [{"hooks": [{"type": "command", "command": "python -I -S <REPO_ROOT>/hooks/meko_spool_hook.py --event PreCompact --harness claude_code --emit-json"}]}],
+      "SessionEnd": [{"hooks": [{"type": "command", "command": "python -I -S <REPO_ROOT>/hooks/meko_spool_hook.py --event SessionEnd --harness claude_code --emit-json"}]}]
+    }
+  },
+  "codex_cli_hooks": {
+    "hooks": {
+      "UserPromptSubmit": [{"hooks": [{"type": "command", "command": "python -I -S <REPO_ROOT>/hooks/meko_spool_hook.py --event UserPromptSubmit --harness codex --emit-json"}]}],
+      "PostToolUse": [{"matcher": ".*", "hooks": [{"type": "command", "command": "python -I -S <REPO_ROOT>/hooks/meko_spool_hook.py --event PostToolUse --harness codex --emit-json"}]}],
+      "Stop": [{"hooks": [{"type": "command", "command": "python -I -S <REPO_ROOT>/hooks/meko_spool_hook.py --event Stop --harness codex --emit-json"}]}]
+    }
+  },
+  "hermes_hooks": {
+    "session_start": "python -I -S <REPO_ROOT>/hooks/meko_spool_hook.py --event SessionStart --harness hermes",
+    "post_tool": "python -I -S <REPO_ROOT>/hooks/meko_spool_hook.py --event PostToolUse --harness hermes",
+    "session_end": "python -I -S <REPO_ROOT>/hooks/meko_spool_hook.py --event SessionEnd --harness hermes"
+  },
+  "cursor_hooks": {
+    "hooks": {
+      "afterAgentResponse": "python -I -S <REPO_ROOT>/hooks/meko_spool_hook.py --event Stop --harness cursor --emit-json",
+      "stop": "python -I -S <REPO_ROOT>/hooks/meko_spool_hook.py --event SessionEnd --harness cursor --emit-json"
+    }
+  }
+}

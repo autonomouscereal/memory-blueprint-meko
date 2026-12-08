@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Memory Blueprint &times; Yugabyte Meko — ADLC Trace Explorer</title>
+  <style>
+    :root {
+      --bg: #f6f5f1;
+      --surface: #ffffff;
+      --surface-muted: #eeece6;
+      --ink: #171614;
+      --muted: #5f5b53;
+      --border: #ddd8ce;
+      --accent: #5236ff;
+      --accent-soft: #edeaff;
+      --ok: #0d7a47;
+      --ok-soft: #e6f6ee;
+      --warn: #b45309;
+      --warn-soft: #fef3c7;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: var(--sans);
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
+    }
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 20px 32px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .brand h1 { margin: 0; font-size: 1.35rem; letter-spacing: -0.02em; }
+    .brand p { margin: 4px 0 0; color: var(--muted); font-size: 0.92rem; }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+    main { max-width: 1220px; margin: 28px auto; padding: 0 24px 64px; display: grid; gap: 22px; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+    }
+    .kpi-label { font-size: 0.82rem; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }
+    .kpi-val { font-size: 1.85rem; font-weight: 700; margin-top: 6px; font-variant-numeric: tabular-nums; }
+    .kpi-sub { font-size: 0.84rem; color: var(--muted); margin-top: 4px; }
+    .split { display: grid; grid-template-columns: 1.15fr 1fr; gap: 20px; }
+    @media (max-width: 900px) { .split { grid-template-columns: 1fr; } }
+    h2 { margin: 0 0 14px; font-size: 1.05rem; letter-spacing: -0.01em; }
+    .lanes { display: grid; gap: 10px; }
+    .trace-step {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      background: var(--surface);
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.12s ease, background 0.12s ease;
+      text-align: left;
+      width: 100%;
+    }
+    .trace-step:hover { border-color: var(--accent); transform: translateY(-1px); }
+    .trace-step.active { border-color: var(--accent); background: var(--accent-soft); }
+    .trace-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 0.86rem; }
+    .badge {
+      font-family: var(--mono);
+      font-size: 0.74rem;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: var(--surface-muted);
+      color: var(--ink);
+    }
+    .badge.ok { background: var(--ok-soft); color: var(--ok); }
+    .badge.warn { background: var(--warn-soft); color: var(--warn); }
+    pre {
+      margin: 0;
+      padding: 14px;
+      border-radius: 10px;
+      background: #171614;
+      color: #f3f1ec;
+      font-family: var(--mono);
+      font-size: 0.8rem;
+      overflow-x: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .bar-row { display: grid; gap: 6px; margin-bottom: 14px; }
+    .bar-track { height: 12px; border-radius: 999px; background: var(--surface-muted); overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 999px; background: var(--accent); transition: width 0.3s ease; }
+    .bar-fill.ok { background: var(--ok); }
+    .row-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+    input[type="text"] {
+      flex: 1;
+      min-width: 210px;
+      padding: 9px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      font-family: var(--mono);
+      font-size: 0.84rem;
+    }
+    button.btn {
+      padding: 9px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--accent);
+      background: var(--accent);
+      color: #fff;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button.btn.secondary { background: var(--surface); color: var(--ink); border-color: var(--border); }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <h1>Memory Blueprint &times; Yugabyte Meko</h1>
+      <p>One Memory, Every Coding Agent &mdash; Cross-Harness ADLC Context &amp; Decision Trace</p>
+    </div>
+    <span class="pill" id="status-pill">Loading verified ADLC telemetry&hellip;</span>
+  </header>
+
+  <main>
+    <section class="kpi-grid">
+      <div class="card">
+        <div class="kpi-label">ADR Compliance</div>
+        <div class="kpi-val" id="kpi-compliance">&mdash;</div>
+        <div class="kpi-sub" id="kpi-compliance-sub">Cold start vs. Meko shared context</div>
+      </div>
+      <div class="card">
+        <div class="kpi-label">Context Efficiency</div>
+        <div class="kpi-val" id="kpi-efficiency">&mdash;</div>
+        <div class="kpi-sub" id="kpi-efficiency-sub">Tokens saved vs. raw prompt dump</div>
+      </div>
+      <div class="card">
+        <div class="kpi-label">Secret Leaks Prevented</div>
+        <div class="kpi-val" id="kpi-secrets">&mdash;</div>
+        <div class="kpi-sub">Structured v2 regex + key scrubbing</div>
+      </div>
+      <div class="card">
+        <div class="kpi-label">SHA-256 Verified Artifacts</div>
+        <div class="kpi-val" id="kpi-artifacts">&mdash;</div>
+        <div class="kpi-sub">Spec, code &amp; review round-trips</div>
+      </div>
+    </section>
+
+    <section class="split">
+      <div class="card">
+        <h2>ADLC Decision Trace (Claude Code &rarr; Codex &rarr; Hermes &rarr; Antigravity)</h2>
+        <div class="lanes" id="trace-list"></div>
+      </div>
+      <div class="card">
+        <h2>Step Inspector &amp; Benchmark Comparison</h2>
+        <div class="bar-row">
+          <div style="display:flex;justify-content:space-between;font-size:0.85rem;">
+            <span>Cold Start (No Shared Meko)</span>
+            <strong id="bar-cold-label">0%</strong>
+          </div>
+          <div class="bar-track"><div class="bar-fill" id="bar-cold" style="width:0%"></div></div>
+        </div>
+        <div class="bar-row">
+          <div style="display:flex;justify-content:space-between;font-size:0.85rem;">
+            <span>Memory Blueprint + Meko Context</span>
+            <strong id="bar-meko-label">100%</strong>
+          </div>
+          <div class="bar-track"><div class="bar-fill ok" id="bar-meko" style="width:0%"></div></div>
+        </div>
+        <pre id="step-detail">Select any trace event on the left to inspect Meko tool telemetry, secret redaction, and SHA-256 artifact hashes.</pre>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Live Meko MCP Endpoint Probe (Local `127.0.0.1:7777/mcp` or Meko Cloud)</h2>
+      <div class="row-actions">
+        <input type="text" id="mcp-url" value="http://127.0.0.1:7777/mcp" aria-label="Meko MCP URL" />
+        <input type="text" id="mcp-query" value="billing endpoint amount_cents X-Idempotency-Key" aria-label="Search query" />
+        <button class="btn" id="probe-btn" type="button">List Meko Tools</button>
+        <button class="btn secondary" id="reload-trace-btn" type="button">Reset Captured Run View</button>
+      </div>
+      <pre id="live-output">Click "List Meko Tools" when running locally with CORS/proxy access, or browse the captured live AI-Server run above.</pre>
+    </section>
+  </main>
+
+  <script>
+    const traceList = document.getElementById("trace-list");
+    const stepDetail = document.getElementById("step-detail");
+    let currentData = null;
+
+    function selectStep(idx) {
+      document.querySelectorAll(".trace-step").forEach((el, i) => {
+        el.classList.toggle("active", i === idx);
+      });
+      const step = currentData.trace[idx];
+      stepDetail.textContent = JSON.stringify(step, null, 2);
+    }
+
+    function renderReport(data) {
+      currentData = data;
+      const cold = data.benchmark.cold_start_no_memory.compliance_pct;
+      const meko = data.benchmark.meko_shared_context.compliance_pct;
+      const eff = data.meko_telemetry?.datapack_metrics?.context_efficiency?.saved_pct ?? "—";
+      const leaks = (data.secret_redaction.ghp_token_leaked || data.secret_redaction.demo_secret_leaked) ? "FAILED" : "0 Leaks";
+      const artList = Object.values(data.artifacts || {});
+      const artVerified = artList.filter((a) => a.verified).length;
+
+      document.getElementById("status-pill").textContent = `Datapack: ${data.space} · ${data.trace.length} Verified Steps`;
+      document.getElementById("kpi-compliance").textContent = `${cold}% → ${meko}%`;
+      document.getElementById("kpi-efficiency").textContent = typeof eff === "number" ? `${eff}%` : String(eff);
+      document.getElementById("kpi-secrets").textContent = leaks;
+      document.getElementById("kpi-artifacts").textContent = `${artVerified}/${artList.length}`;
+
+      document.getElementById("bar-cold-label").textContent = `${cold}%`;
+      document.getElementById("bar-cold").style.width = `${cold}%`;
+      document.getElementById("bar-meko-label").textContent = `${meko}%`;
+      document.getElementById("bar-meko").style.width = `${meko}%`;
+
+      traceList.innerHTML = "";
+      (data.trace || []).forEach((step, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "trace-step";
+        const okClass = step.action.includes("promoted") || step.action.includes("verified") || step.action.includes("completed") ? "ok" : "";
+        btn.innerHTML = `
+          <div class="trace-head">
+            <strong>#${step.seq} &middot; ${step.action}</strong>
+            <span class="badge ${okClass}">${step.harness}</span>
+          </div>
+          <div style="font-size:0.8rem;color:var(--muted);margin-top:4px;">Stage: ${step.stage}</div>
+        `;
+        btn.addEventListener("click", () => selectStep(idx));
+        traceList.appendChild(btn);
+      });
+      if ((data.trace || []).length > 0) selectStep(0);
+    }
+
+    async function loadTrace() {
+      const resp = await fetch("./data/demo_trace.json");
+      if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+      renderReport(await resp.json());
+    }
+
+    document.getElementById("reload-trace-btn").addEventListener("click", () => {
+      loadTrace().catch((err) => { stepDetail.textContent = `Load error: ${err}`; });
+    });
+
+    document.getElementById("probe-btn").addEventListener("click", async () => {
+      const url = document.getElementById("mcp-url").value.trim();
+      const out = document.getElementById("live-output");
+      out.textContent = `Querying ${url}...`;
+      try {
+        const r = await fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "Accept": "application/json, text/event-stream" },
+          body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/list", params: {} }),
+        });
+        const j = await r.json();
+        const names = (j.result?.tools || []).map((t) => t.name);
+        out.textContent = `Connected (${names.length} tools):\n` + names.join(", ");
+      } catch (err) {
+        out.textContent = `Browser fetch blocked by CORS or offline (${err}). Run scripts/adlc_lifecycle_demo.py locally against Meko.`;
+      }
+    });
+
+    loadTrace().catch((err) => {
+      document.getElementById("status-pill").textContent = "Run scripts/adlc_lifecycle_demo.py to populate trace";
+      stepDetail.textContent = `Trace not loaded yet: ${err}`;
+    });
+  </script>
+</body>
+</html>
