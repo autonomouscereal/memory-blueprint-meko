@@ -163,17 +163,28 @@ class MekoMCPClient:
     if "error" in body:
       raise RuntimeError(f"Meko JSON-RPC error: {body['error']}")
     result = body.get("result") or {}
+    is_err = bool(result.get("isError"))
+    parsed: Any
     if isinstance(result.get("structuredContent"), dict) and "result" in result["structuredContent"]:
       inner = result["structuredContent"]["result"]
-      return json.loads(inner) if isinstance(inner, str) else inner
-    content = result.get("content") or []
-    if content and isinstance(content[0], dict) and content[0].get("text"):
-      text = content[0]["text"]
-      try:
-        return json.loads(text)
-      except json.JSONDecodeError:
-        return {"text": text}
-    return result
+      parsed = json.loads(inner) if isinstance(inner, str) else inner
+    else:
+      content = result.get("content") or []
+      if content and isinstance(content[0], dict) and content[0].get("text"):
+        text = content[0]["text"]
+        try:
+          parsed = json.loads(text)
+        except json.JSONDecodeError:
+          parsed = {"text": text}
+      else:
+        parsed = result
+    # Meko reports tool-level failures as {error, detail} (optionally with isError=true), NOT as a
+    # top-level JSON-RPC error. Surface them here so callers never see a swallowed failure.
+    if isinstance(parsed, dict) and "error" in parsed:
+      raise RuntimeError(f"Meko tool '{name}' error: {parsed.get('error')} - {parsed.get('detail', '')}")
+    if is_err:
+      raise RuntimeError(f"Meko tool '{name}' returned isError=true: {str(parsed)[:200]}")
+    return parsed
 
   def bootstrap_conversation_id(self, agent_id: str = "memory_blueprint") -> str:
     """Meko requires a conversation_id on datapack_list/datapack_create (it is the caller's
@@ -280,7 +291,11 @@ class CrossAgentMemoryBridge:
             "conversation_id": conv_id,
             "agent_id": event["agent_id"],
             "datapack_id": dp_id,
-            "messages": [{"role": "user", "content": event["content"]}],
+            # Meko stores one turn as input (the user's prompt) + output (the answer); both are
+            # required strings (conversations.go). A {messages:[...]} body is silently dropped and
+            # records a 0-token empty turn.
+            "input": event["content"],
+            "output": f"[{event['harness']}] recorded: {event['content']}",
         },
     )
     mem = self.client.call_tool(
@@ -289,7 +304,10 @@ class CrossAgentMemoryBridge:
             "agent_id": event["agent_id"],
             "conversation_id": conv_id,
             "datapack_id": dp_id,
-            "messages": [{"role": "user", "content": event["content"]}],
+            # memory_add requires a top-level `text` fact (memories.go); `messages` is optional
+            # context only. Omitting text fails the required-arg check once errors are surfaced.
+            "text": event["content"],
+            "messages": json.dumps([{"role": "user", "content": event["content"]}]),
             "metadata": event["metadata"],
         },
     )
@@ -324,9 +342,10 @@ class CrossAgentMemoryBridge:
     agents.add(harness.lower())
 
     if certified_by or len(agents) >= self.min_corroboration:
+      conv_id = self._conversation_id(f"promote-{harness}", f"{harness}:{dp_name}", dp_id)
       promoted = self.client.call_tool(
           "memory_promote",
-          {"datapack_id": dp_id, "memory_ids": [memory_id]},
+          {"datapack_id": dp_id, "memory_ids": [memory_id], "conversation_id": conv_id, "agent_id": f"{harness}:{dp_name}"},
       )
       return {
           "promoted": True,

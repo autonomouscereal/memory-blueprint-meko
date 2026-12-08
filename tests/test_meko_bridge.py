@@ -63,46 +63,71 @@ def make_handler(state: MockMekoState):
       self.wfile.write(raw)
 
     def _dispatch(self, tool: str, args: dict):
+      def need(*names):
+        missing = [n for n in names if not args.get(n)]
+        if missing:
+          return {"error": "missing_required", "detail": f"Missing required arg(s): {missing}"}
+        return None
+
+      # Enforce the real Meko contract (upstream tools_test.go / kode_contract_test.go): live Meko
+      # requires conversation_id on these, so the mock must too — otherwise a regression that passes
+      # here still fails against a live server.
+      if tool in ("datapack_list", "datapack_create", "datapack_metrics", "memory_promote"):
+        if not args.get("conversation_id"):
+          return {"error": "conversation_id_required", "detail": "Pass conversation_id from the stored chat."}
       if tool == "datapack_list":
         return list(state.datapacks.values())
       if tool == "datapack_create":
+        err = need("name")
+        if err:
+          return err
         dp_id = str(uuid.uuid4())
-        row = {"datapack_id": dp_id, "datapack_name": args["name"], "agent_id": args["agent_id"]}
+        row = {"datapack_id": dp_id, "datapack_name": args["name"], "agent_id": args.get("agent_id", "")}
         state.datapacks[dp_id] = row
         return row
       if tool == "conversation_create":
         cid = str(uuid.uuid4())
-        state.conversations[cid] = {"id": cid, "agent_id": args["agent_id"], "messages": []}
-        return {"id": cid, "agent_id": args["agent_id"], "title": args.get("title", "")}
+        state.conversations[cid] = {"id": cid, "agent_id": args.get("agent_id", ""), "messages": [], "tokens": 0}
+        return {"id": cid, "agent_id": args.get("agent_id", ""), "title": args.get("title", "")}
       if tool == "conversation_add_message":
-        cid = args["conversation_id"]
-        state.conversations[cid]["messages"].extend(args["messages"])
-        return {"status": "accepted", "message_id": str(uuid.uuid4()), "conversation_id": cid}
+        err = need("conversation_id", "input", "output")
+        if err:
+          return err
+        conv = state.conversations[args["conversation_id"]]
+        turn = {"role": "user", "content": args["input"]}
+        conv["messages"].append(turn)
+        # A real turn with non-empty input+output records tokens; an empty body records 0.
+        conv["tokens"] += max(1, len(args["input"].split()) + len(args["output"].split()))
+        return {"status": "accepted", "message_id": str(uuid.uuid4()), "conversation_id": args["conversation_id"]}
       if tool == "memory_add":
+        err = need("text")
+        if err:
+          return err
         mid = str(uuid.uuid4())
-        text = args["messages"][0]["content"]
         row = {
             "id": mid,
-            "memory": text,
-            "agent_id": args["agent_id"],
-            "datapack_id": args["datapack_id"],
+            "memory": args["text"],
+            "agent_id": args.get("agent_id", ""),
+            "datapack_id": args.get("datapack_id", ""),
             "metadata": args.get("metadata", {}),
         }
         state.memories.append(row)
-        return {"results": [{"id": mid, "memory": text, "event": "ADD"}]}
+        return {"results": [{"id": mid, "memory": args["text"], "event": "ADD"}]}
       if tool == "memory_promote":
-        ids = args["memory_ids"]
-        state.promoted.extend(ids)
-        return {"inserted_ids": ids, "updated_ids": [], "not_found_ids": []}
+        err = need("memory_ids")
+        if err:
+          return err
+        state.promoted.extend(args["memory_ids"])
+        return {"inserted_ids": args["memory_ids"], "updated_ids": [], "not_found_ids": []}
       if tool == "context_search":
         q = args["query"].lower()
-        hits = [m for m in state.memories if m["datapack_id"] == args["datapack_id"] and any(w in m["memory"].lower() for w in q.split())]
+        hits = [m for m in state.memories if m["datapack_id"] == args.get("datapack_id") and any(w in m["memory"].lower() for w in q.split())]
         return {
             "results": {"knowledge_base": [], "memory": hits, "conversation": {"hits": [], "thread": []}},
             "token_savings": {"tokens_sent": 200 * len(hits), "tokens_saved": 9800},
         }
       if tool == "datapack_metrics":
-        return {"datapack_id": args["datapack_id"], "context_efficiency": {"saved_pct": 92.5}}
+        return {"datapack_id": args.get("datapack_id"), "context_efficiency": {"saved_pct": 92.5}}
       raise RuntimeError(f"Unexpected tool {tool}")
 
   return Handler
@@ -201,15 +226,31 @@ class LiveMekoIntegrationTests(unittest.TestCase):
     space = f"hermes-live-{uuid.uuid4().hex[:8]}"
 
     ing = bridge.ingest_event(
-        {"session_id": "sess-live-1", "space": space, "summary": "Live Meko round-trip marker."},
+        {"session_id": "sess-live-1", "space": space, "summary": "Live Meko round-trip marker fact."},
         default_harness="claude_code",
     )
     self.assertEqual(ing["status"], "delivered")
-    self.assertTrue(ing.get("datapack_id"))
+    dp_id = ing["datapack_id"]
+    conv_id = ing["conversation_id"]
+    mid = ing["memory"]["results"][0]["id"]
 
-    recalled = bridge.recall_context(space=space, harness="claude_code", query="round-trip marker")
-    # metrics must be a real payload, not the {error: conversation_id_required} sentinel.
-    self.assertNotIn("error", recalled["metrics"])
+    # The turn must carry real content (input+output), not a 0-token empty turn.
+    dp_name = meko_bridge.space_to_datapack_name(space)
+    agent_id = f"claude_code:{dp_name}"
+    conv = client.call_tool("conversation_get", {"conversation_id": conv_id, "datapack_id": dp_id, "agent_id": agent_id})
+    self.assertGreater(conv.get("message_count", 0), 0, "conversation recorded no messages")
+
+    # context_search must return the ingested memory (non-empty).
+    recalled = bridge.recall_context(space=space, harness="claude_code", query="round-trip marker fact")
+    mem_hits = recalled["search"]["results"]["memory"]
+    self.assertGreater(len(mem_hits), 0, "context_search returned no memories")
+
+    # memory_promote must actually insert (was silently swallowed before the call_tool fix).
+    pr = bridge.record_decision_and_maybe_promote(
+        space=space, harness="claude_code", memory_id=mid, fact_key="live:marker", certified_by="cyril"
+    )
+    self.assertTrue(pr["promoted"])
+    self.assertEqual(pr["result"].get("inserted_ids"), [mid])
 
 
 if __name__ == "__main__":
