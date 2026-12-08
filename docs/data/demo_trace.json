@@ -1,17 +1,17 @@
 {
-  "generated_at": "2026-12-08T22:08:35Z",
-  "endpoint": "http://127.0.0.1:65072/mcp",
-  "space": "billing-adlc-bcba5b10",
+  "generated_at": "2026-12-08T22:12:34Z",
+  "endpoint": "http://127.0.0.1:7777/mcp",
+  "space": "billing-adlc-3acfbefe",
   "hierarchy": {
-    "project_id": "cda9966b-f691-4c30-b6ef-60838afeac41",
-    "folder_id": "4138e01e-3a00-4398-9434-fd8eb867b924",
-    "datapack_id": "fc33d1a8-97f6-460e-872b-e469cb5367b1",
-    "datapack_name": "billing-adlc-bcba5b10"
+    "project_id": "960fbda3-8051-4a65-bef9-0d0923b8e0c8",
+    "folder_id": "d468c069-6bf1-4062-9848-92d73e29b92a",
+    "datapack_id": "9d3f8080-1812-4d0f-965b-caaaf0b9f9a2",
+    "datapack_name": "billing-adlc-3acfbefe"
   },
   "knowledge_base": {
     "filename": "ADR-001-billing-idempotency.md",
     "content_hash": "737f2d8e2815340dbf9a679d8fc6bdc5a3a54251d163dafcdca7129cfdf960e3",
-    "document_key": "737f2d8e2815340dbf9a679d8fc6bdc5a3a54251d163dafcdca7129cfdf960e3/ADR-001-billing-idempotency.md",
+    "document_key": "6574ad8a-6638-4eb1-97c2-414dbc695e9c/9d3f8080-1812-4d0f-965b-caaaf0b9f9a2/737f2d8e2815340dbf9a679d8fc6bdc5a3a54251d163dafcdca7129cfdf960e3/ADR-001-billing-idempotency.md",
     "indexing_state": "completed"
   },
   "secret_redaction": {
@@ -37,7 +37,7 @@
       "certified_by": null,
       "result": {
         "inserted_ids": [
-          "94cc440a-25a4-4313-aa98-79335c95ecf4"
+          "3f09453f-92b9-4e30-a1d4-f2f882ec47ac"
         ],
         "updated_ids": [],
         "not_found_ids": []
@@ -47,26 +47,26 @@
   },
   "artifacts": {
     "design_spec": {
-      "datapack_id": "fc33d1a8-97f6-460e-872b-e469cb5367b1",
-      "conversation_id": "0c534f2e-f6e5-4263-90d1-03064e7d80f7",
-      "artifact_id": "be4ca6ee-401d-4a95-be54-00e7214b412d",
-      "content_hash": "3d9ddb82aaa3d48e44ba8de3d68e69e22259ed48d70124d443362bef8b73a6ee",
+      "datapack_id": "9d3f8080-1812-4d0f-965b-caaaf0b9f9a2",
+      "conversation_id": "7a20a07d17f0ddc09fa44641a2da9796",
+      "artifact_id": "e064c20e-831b-48dc-a12a-0ae5527f1a0e",
+      "content_hash": "ae6aa6233ad45429e22581710988b583ad787df1f0dcd30c1c8b583bfe647358",
       "size_bytes": 193,
       "verified": true
     },
     "implementation": {
-      "datapack_id": "fc33d1a8-97f6-460e-872b-e469cb5367b1",
-      "conversation_id": "a0ab1309-2225-4f5f-aee8-860877c9d8af",
-      "artifact_id": "00e67c9e-ab07-46ff-9d1a-0037d0cbc5c4",
+      "datapack_id": "9d3f8080-1812-4d0f-965b-caaaf0b9f9a2",
+      "conversation_id": "b7cf5216e9f1d0f4ab8351580670328d",
+      "artifact_id": "616f3d00-61aa-4c6b-b078-f73744a7455f",
       "content_hash": "b91702f4fa874ae7cc46d3e8c3647c5f946a2980c17d95198bc643669cc47d95",
       "size_bytes": 1055,
       "verified": true
     },
     "review_report": {
-      "datapack_id": "fc33d1a8-97f6-460e-872b-e469cb5367b1",
-      "conversation_id": "42d86e8c-3c67-437a-83dd-60d6b825ec3b",
-      "artifact_id": "926853c5-9009-4cf3-8b0e-e137b3f6b0d0",
-      "content_hash": "e22e1f9aadafec052c2719d57c688e81a89afed325d7b03c8d4a50c05054c116",
+      "datapack_id": "9d3f8080-1812-4d0f-965b-caaaf0b9f9a2",
+      "conversation_id": "5b342e68ca2f45e470c05ef5d8f2ba71",
+      "artifact_id": "eb9e0fc1-e8bd-40bd-811d-ea88d805c0a3",
+      "content_hash": "0708299872da1b6947d645cded3f17ee0231ce11108cb960bb74fbed46542c9a",
       "size_bytes": 355,
       "verified": true
     }
@@ -78,7 +78,7 @@
     "spooled": 0,
     "promoted": 1,
     "datapacks": [
-      "billing-adlc-bcba5b10"
+      "billing-adlc-3acfbefe"
     ]
   },
   "benchmark": {
@@ -105,97 +105,172 @@
       "compliance_pct": 100.0
     },
     "codex_recall": {
-      "best_score": 0.93,
+      "best_score": 0.9972,
       "abstained": false,
       "token_savings": {
-        "tokens_sent": 400,
-        "tokens_saved": 9800
+        "total_tokens": 1000,
+        "knowledge_base": {
+          "tokens_sent": 1000,
+          "tokens_saved": 0
+        },
+        "memory": {
+          "tokens_sent": 200,
+          "tokens_saved": 800
+        },
+        "conversation": {
+          "tokens_sent": 1000,
+          "tokens_saved": 0
+        },
+        "tokens_saved": 800
       },
       "memory_hits": 1,
       "kb_hits": 1
     },
     "hermes_recall": {
-      "best_score": 0.93,
+      "best_score": 0.8811,
       "abstained": false,
       "token_savings": {
-        "tokens_sent": 600,
-        "tokens_saved": 9800
+        "total_tokens": 2000,
+        "knowledge_base": {
+          "tokens_sent": 2000,
+          "tokens_saved": 0
+        },
+        "memory": {
+          "tokens_sent": 200,
+          "tokens_saved": 1800
+        },
+        "conversation": {
+          "tokens_sent": 1000,
+          "tokens_saved": 1000
+        },
+        "tokens_saved": 800
       }
     }
   },
   "meko_telemetry": {
     "datapack_describe": {
-      "datapack_id": "fc33d1a8-97f6-460e-872b-e469cb5367b1",
-      "memories": 3,
-      "collective_memories": 2,
-      "conversations": 8
-    },
-    "datapack_metrics": {
-      "datapack_id": "fc33d1a8-97f6-460e-872b-e469cb5367b1",
-      "context_efficiency": {
-        "saved_pct": 92.5
-      },
-      "context_relevance": {
-        "relevant_pct": 96.0
+      "datapack_id": "9d3f8080-1812-4d0f-965b-caaaf0b9f9a2",
+      "datapack_name": "billing-adlc-3acfbefe",
+      "description": "",
+      "grant": "owner",
+      "user_id": "6574ad8a-6638-4eb1-97c2-414dbc695e9c",
+      "created_at": "2026-12-08T22:12:33.008048996Z",
+      "updated_at": "2026-12-08T22:12:33.008048996Z",
+      "memory_count": 1,
+      "learnings_count": 1,
+      "collective_memory_count": 2,
+      "knowledge_count": 5,
+      "knowledge_chunk_count": 5,
+      "knowledge_base_file_count": 1,
+      "shared_knowledge_count": 3,
+      "conversation_count": 7,
+      "conversation_search_opt_out": false,
+      "project": "ContextCon-ADLC-3acfbefe",
+      "folder": "design-to-merge",
+      "path": "ContextCon-ADLC-3acfbefe/design-to-merge",
+      "status": {
+        "agent_count": 0,
+        "knowledge_base_count": 1,
+        "status": "ready"
       }
     },
+    "datapack_metrics": {
+      "context_efficiency": {
+        "saved_pct": 23,
+        "tokens_saved": 1600,
+        "tokens_sent": 5400
+      },
+      "context_relevance": {
+        "high": 1,
+        "low": 2,
+        "mid": 5,
+        "relevant_pct": 75
+      },
+      "context_size": {
+        "tokens": 5431,
+        "knowledge": {
+          "count": 5,
+          "tokens": 5000
+        },
+        "memories": {
+          "count": 1,
+          "tokens": 200
+        },
+        "conversations": {
+          "count": 3,
+          "tokens": 231
+        }
+      },
+      "datapack_id": "9d3f8080-1812-4d0f-965b-caaaf0b9f9a2",
+      "datapack_name": "billing-adlc-3acfbefe",
+      "days": 90,
+      "searches": 2,
+      "used_default": false
+    },
     "project_stats": {
-      "project_id": "cda9966b-f691-4c30-b6ef-60838afeac41",
-      "conversations": 8,
+      "kb_files_by_type": {
+        "text/markdown": 1
+      },
+      "searches_hybrid": 2,
+      "searches_kb": 2,
+      "searches_memory": 0,
+      "conversations": 7,
+      "kb_files": 1,
+      "kb_chunks": 3,
       "artifacts": 3,
-      "memories": 3
+      "artifact_bytes": 1603
     }
   },
   "trace": [
     {
       "seq": 1,
-      "timestamp": 1796767714.526,
+      "timestamp": 1796767953.009,
       "stage": "setup",
       "harness": "claude_code",
       "action": "ensure_project_space",
-      "datapack_id": "fc33d1a8-97f6-460e-872b-e469cb5367b1",
+      "datapack_id": "9d3f8080-1812-4d0f-965b-caaaf0b9f9a2",
       "summary": {
-        "project_id": "cda9966b-f691-4c30-b6ef-60838afeac41",
-        "folder_id": "4138e01e-3a00-4398-9434-fd8eb867b924",
-        "datapack_name": "billing-adlc-bcba5b10"
+        "project_id": "960fbda3-8051-4a65-bef9-0d0923b8e0c8",
+        "folder_id": "d468c069-6bf1-4062-9848-92d73e29b92a",
+        "datapack_name": "billing-adlc-3acfbefe"
       }
     },
     {
       "seq": 2,
-      "timestamp": 1796767714.651,
+      "timestamp": 1796767953.277,
       "stage": "knowledge",
       "harness": "claude_code",
       "action": "knowledgebase_upload_completed",
-      "datapack_id": "fc33d1a8-97f6-460e-872b-e469cb5367b1",
+      "datapack_id": "9d3f8080-1812-4d0f-965b-caaaf0b9f9a2",
       "summary": {
         "filename": "ADR-001-billing-idempotency.md",
         "content_hash": "737f2d8e2815340dbf9a679d8fc6bdc5a3a54251d163dafcdca7129cfdf960e3",
-        "document_key": "737f2d8e2815340dbf9a679d8fc6bdc5a3a54251d163dafcdca7129cfdf960e3/ADR-001-billing-idempotency.md"
+        "document_key": "6574ad8a-6638-4eb1-97c2-414dbc695e9c/9d3f8080-1812-4d0f-965b-caaaf0b9f9a2/737f2d8e2815340dbf9a679d8fc6bdc5a3a54251d163dafcdca7129cfdf960e3/ADR-001-billing-idempotency.md"
       }
     },
     {
       "seq": 3,
-      "timestamp": 1796767714.67,
+      "timestamp": 1796767953.323,
       "stage": "Stop",
       "harness": "claude_code",
       "action": "ingest_delivered",
-      "datapack_id": "fc33d1a8-97f6-460e-872b-e469cb5367b1",
+      "datapack_id": "9d3f8080-1812-4d0f-965b-caaaf0b9f9a2",
       "summary": {
-        "conversation_id": "0c534f2e-f6e5-4263-90d1-03064e7d80f7",
-        "seed": "5defeb2c9d104402dae0e641",
+        "conversation_id": "7a20a07d17f0ddc09fa44641a2da9796",
+        "seed": "5f87dbb23ca11204a3d0fec8",
         "content_preview": "ADR-001 Design Decision: Billing endpoint POST /v1/charges MUST use integer amount_cents, require X-Idempotency-Key, and fail closed on miss"
       }
     },
     {
       "seq": 4,
-      "timestamp": 1796767714.67,
+      "timestamp": 1796767953.324,
       "stage": "learning",
       "harness": "claude_code",
       "action": "corroboration_pending",
-      "datapack_id": "fc33d1a8-97f6-460e-872b-e469cb5367b1",
+      "datapack_id": "9d3f8080-1812-4d0f-965b-caaaf0b9f9a2",
       "summary": {
-        "memory_id": "94cc440a-25a4-4313-aa98-79335c95ecf4",
-        "fact_key": "adr001:billing:bcba5b10",
+        "memory_id": "3f09453f-92b9-4e30-a1d4-f2f882ec47ac",
+        "fact_key": "adr001:billing:3acfbefe",
         "corroborators": [
           "claude_code"
         ],
@@ -204,44 +279,56 @@
     },
     {
       "seq": 5,
-      "timestamp": 1796767714.687,
+      "timestamp": 1796767953.329,
       "stage": "artifact",
       "harness": "claude_code",
       "action": "artifact_verified",
-      "datapack_id": "fc33d1a8-97f6-460e-872b-e469cb5367b1",
+      "datapack_id": "9d3f8080-1812-4d0f-965b-caaaf0b9f9a2",
       "summary": {
         "filename": "charge_spec.md",
-        "content_hash": "3d9ddb82aaa3d48e44ba8de3d68e69e22259ed48d70124d443362bef8b73a6ee",
+        "content_hash": "ae6aa6233ad45429e22581710988b583ad787df1f0dcd30c1c8b583bfe647358",
         "size_bytes": 193
       }
     },
     {
       "seq": 6,
-      "timestamp": 1796767714.759,
+      "timestamp": 1796767953.59,
       "stage": "recall",
       "harness": "codex",
       "action": "context_search",
-      "datapack_id": "fc33d1a8-97f6-460e-872b-e469cb5367b1",
+      "datapack_id": "9d3f8080-1812-4d0f-965b-caaaf0b9f9a2",
       "summary": {
         "query": "billing endpoint POST /v1/charges amount_cents X-Idempotency-Key tenant_id",
         "memory_hits": 1,
         "kb_hits": 1,
-        "conversation_hits": 0,
+        "conversation_hits": 1,
         "token_savings": {
-          "tokens_sent": 400,
-          "tokens_saved": 9800
+          "total_tokens": 1000,
+          "knowledge_base": {
+            "tokens_sent": 1000,
+            "tokens_saved": 0
+          },
+          "memory": {
+            "tokens_sent": 200,
+            "tokens_saved": 800
+          },
+          "conversation": {
+            "tokens_sent": 1000,
+            "tokens_saved": 0
+          },
+          "tokens_saved": 800
         },
         "abstained": false,
-        "best_score": 0.93
+        "best_score": 0.9972
       }
     },
     {
       "seq": 7,
-      "timestamp": 1796767714.828,
+      "timestamp": 1796767953.593,
       "stage": "artifact",
       "harness": "codex",
       "action": "artifact_verified",
-      "datapack_id": "fc33d1a8-97f6-460e-872b-e469cb5367b1",
+      "datapack_id": "9d3f8080-1812-4d0f-965b-caaaf0b9f9a2",
       "summary": {
         "filename": "billing_charge.py",
         "content_hash": "b91702f4fa874ae7cc46d3e8c3647c5f946a2980c17d95198bc643669cc47d95",
@@ -250,27 +337,27 @@
     },
     {
       "seq": 8,
-      "timestamp": 1796767714.837,
+      "timestamp": 1796767953.637,
       "stage": "PostToolUse",
       "harness": "codex",
       "action": "ingest_delivered",
-      "datapack_id": "fc33d1a8-97f6-460e-872b-e469cb5367b1",
+      "datapack_id": "9d3f8080-1812-4d0f-965b-caaaf0b9f9a2",
       "summary": {
-        "conversation_id": "a0ab1309-2225-4f5f-aee8-860877c9d8af",
-        "seed": "7134f42cbc8caa8af536867c",
+        "conversation_id": "b7cf5216e9f1d0f4ab8351580670328d",
+        "seed": "84a0ff08bb18096e61a116e9",
         "content_preview": "Implemented /v1/charges with amount_cents int, X-Idempotency-Key dedup, and 403 tenant guard."
       }
     },
     {
       "seq": 9,
-      "timestamp": 1796767714.876,
+      "timestamp": 1796767953.677,
       "stage": "learning",
       "harness": "codex",
       "action": "memory_promoted",
-      "datapack_id": "fc33d1a8-97f6-460e-872b-e469cb5367b1",
+      "datapack_id": "9d3f8080-1812-4d0f-965b-caaaf0b9f9a2",
       "summary": {
-        "memory_id": "94cc440a-25a4-4313-aa98-79335c95ecf4",
-        "fact_key": "adr001:billing:bcba5b10",
+        "memory_id": "3f09453f-92b9-4e30-a1d4-f2f882ec47ac",
+        "fact_key": "adr001:billing:3acfbefe",
         "corroborators": [
           "claude_code",
           "codex"
@@ -280,60 +367,72 @@
     },
     {
       "seq": 10,
-      "timestamp": 1796767714.994,
+      "timestamp": 1796767954.009,
       "stage": "recall",
       "harness": "hermes",
       "action": "context_search",
-      "datapack_id": "fc33d1a8-97f6-460e-872b-e469cb5367b1",
+      "datapack_id": "9d3f8080-1812-4d0f-965b-caaaf0b9f9a2",
       "summary": {
         "query": "promoted billing invariant idempotency cents",
-        "memory_hits": 2,
-        "kb_hits": 1,
-        "conversation_hits": 0,
+        "memory_hits": 1,
+        "kb_hits": 2,
+        "conversation_hits": 2,
         "token_savings": {
-          "tokens_sent": 600,
-          "tokens_saved": 9800
+          "total_tokens": 2000,
+          "knowledge_base": {
+            "tokens_sent": 2000,
+            "tokens_saved": 0
+          },
+          "memory": {
+            "tokens_sent": 200,
+            "tokens_saved": 1800
+          },
+          "conversation": {
+            "tokens_sent": 1000,
+            "tokens_saved": 1000
+          },
+          "tokens_saved": 800
         },
         "abstained": false,
-        "best_score": 0.93
+        "best_score": 0.8811
       }
     },
     {
       "seq": 11,
-      "timestamp": 1796767715.038,
+      "timestamp": 1796767954.012,
       "stage": "artifact",
       "harness": "hermes",
       "action": "artifact_verified",
-      "datapack_id": "fc33d1a8-97f6-460e-872b-e469cb5367b1",
+      "datapack_id": "9d3f8080-1812-4d0f-965b-caaaf0b9f9a2",
       "summary": {
         "filename": "review_report.md",
-        "content_hash": "e22e1f9aadafec052c2719d57c688e81a89afed325d7b03c8d4a50c05054c116",
+        "content_hash": "0708299872da1b6947d645cded3f17ee0231ce11108cb960bb74fbed46542c9a",
         "size_bytes": 355
       }
     },
     {
       "seq": 12,
-      "timestamp": 1796767715.097,
+      "timestamp": 1796767954.053,
       "stage": "decision",
       "harness": "claudecode",
       "action": "ingest_delivered",
-      "datapack_id": "fc33d1a8-97f6-460e-872b-e469cb5367b1",
+      "datapack_id": "9d3f8080-1812-4d0f-965b-caaaf0b9f9a2",
       "summary": {
-        "conversation_id": "a0844819-1c48-45c0-84bc-41c3e4e87567",
-        "seed": "pg-row-bcba5b10-1",
+        "conversation_id": "0afb9e84dd1fd9e91ef41a92638c6d17",
+        "seed": "pg-row-3acfbefe-1",
         "content_preview": "Certified PG Blueprint invariant: reject duplicate billing replays and never log raw credentials."
       }
     },
     {
       "seq": 13,
-      "timestamp": 1796767715.2,
+      "timestamp": 1796767954.061,
       "stage": "learning",
       "harness": "claudecode",
       "action": "memory_promoted",
-      "datapack_id": "fc33d1a8-97f6-460e-872b-e469cb5367b1",
+      "datapack_id": "9d3f8080-1812-4d0f-965b-caaaf0b9f9a2",
       "summary": {
-        "memory_id": "54188a07-3891-4a3a-8c8d-368c6eee33d6",
-        "fact_key": "pg-cert:pg-row-bcba5b10-1",
+        "memory_id": "5c37e7c1-c130-4977-9663-33e332e1c411",
+        "fact_key": "pg-cert:pg-row-3acfbefe-1",
         "corroborators": [
           "claudecode"
         ],

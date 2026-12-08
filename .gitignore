@@ -5,3 +5,5 @@ logs/
 .env
 *.tmp
 .DS_Store
+presentation/frames/
+presentation/*.mp4

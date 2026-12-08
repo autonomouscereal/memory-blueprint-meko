@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Memory Blueprint × Yugabyte Meko — ContextCon Presentation</title>
+  <style>
+    @page { size: 13.333in 7.5in; margin: 0; }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, sans-serif; color: #171614; background: #f6f5f1; }
+    .slide {
+      width: 13.333in;
+      height: 7.5in;
+      padding: 0.62in 0.72in;
+      position: relative;
+      background: #f6f5f1;
+      page-break-after: always;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .slide.dark {
+      background: linear-gradient(135deg, #13111c 0%, #1c1638 65%, #2b1d5c 100%);
+      color: #f7f6f2;
+    }
+    .topbar { display: flex; justify-content: space-between; align-items: center; font-size: 13px; letter-spacing: 0.06em; text-transform: uppercase; font-weight: 700; opacity: 0.75; }
+    .tag { display: inline-block; padding: 5px 12px; border-radius: 999px; background: rgba(82, 54, 255, 0.12); color: #4a2ef5; font-weight: 700; font-size: 12px; }
+    .dark .tag { background: rgba(167, 139, 250, 0.2); color: #d8ccff; }
+    h1 { font-size: 52px; line-height: 1.08; margin: 16px 0 14px; letter-spacing: -0.025em; }
+    h2 { font-size: 34px; line-height: 1.15; margin: 6px 0 18px; letter-spacing: -0.02em; }
+    p.lead { font-size: 21px; line-height: 1.45; max-width: 9.5in; opacity: 0.9; margin: 0; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; flex: 1; align-items: stretch; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; flex: 1; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+    .card {
+      background: #ffffff;
+      border: 1px solid #ded8cc;
+      border-radius: 16px;
+      padding: 22px 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+    }
+    .dark .card { background: rgba(255,255,255,0.06); border-color: rgba(255,255,255,0.16); color: #f7f6f2; }
+    .card h3 { margin: 0 0 10px; font-size: 20px; letter-spacing: -0.01em; color: #5236ff; }
+    .dark .card h3 { color: #c4b5fd; }
+    .kpi { font-size: 40px; font-weight: 800; letter-spacing: -0.02em; margin: 6px 0; }
+    .kpi.ok { color: #0d7a47; }
+    .muted { color: #5f5b53; font-size: 15px; }
+    .dark .muted { color: #c7c3d6; }
+    ul { margin: 8px 0 0; padding-left: 20px; }
+    li { margin: 8px 0; font-size: 16px; line-height: 1.42; }
+    code, pre { font-family: Consolas, Menlo, monospace; }
+    pre {
+      background: #171614;
+      color: #f3f1ec;
+      padding: 16px 18px;
+      border-radius: 12px;
+      font-size: 13.5px;
+      line-height: 1.45;
+      margin: 10px 0 0;
+      white-space: pre-wrap;
+    }
+    table { width: 100%; border-collapse: collapse; background: #fff; border-radius: 14px; overflow: hidden; border: 1px solid #ded8cc; }
+    th, td { text-align: left; padding: 12px 16px; border-bottom: 1px solid #ebe6dc; font-size: 15px; }
+    th { background: #efece5; font-size: 13px; text-transform: uppercase; letter-spacing: 0.04em; color: #47433c; }
+    .footer { display: flex; justify-content: space-between; font-size: 12.5px; opacity: 0.65; border-top: 1px solid rgba(128,128,128,0.22); padding-top: 10px; }
+    .badge-ok { display: inline-block; padding: 3px 10px; border-radius: 999px; background: #e6f6ee; color: #0d7a47; font-weight: 700; font-size: 12.5px; }
+    .badge-no { display: inline-block; padding: 3px 10px; border-radius: 999px; background: #fee2e2; color: #b91c1c; font-weight: 700; font-size: 12.5px; }
+  </style>
+</head>
+<body>
+
+  <!-- Slide 1 -->
+  <section class="slide dark">
+    <div class="topbar"><span>Yugabyte ContextCon &middot; Coding Agents &amp; ADLC</span><span class="tag">One Memory, Every Coding Agent</span></div>
+    <div>
+      <h1>Memory Blueprint &times; Yugabyte Meko</h1>
+      <p class="lead">Unified, fail-open coding-agent memory bridging Claude Code, Codex CLI, Hermes, Cursor, and PostgreSQL blueprints onto Meko&rsquo;s shared datapacks, Knowledge Base ADRs, verified artifacts, and corroborated learning.</p>
+      <div class="grid-4" style="margin-top: 34px;">
+        <div class="card"><div class="muted">Live Production Heritage</div><div class="kpi">1.88M+</div><div class="muted">PostgreSQL blueprint events</div></div>
+        <div class="card"><div class="muted">ADR Compliance Lift</div><div class="kpi">0% &rarr; 100%</div><div class="muted">Cold start vs. Meko shared ADLC</div></div>
+        <div class="card"><div class="muted">Verified Live Tests</div><div class="kpi">8 / 8</div><div class="muted">Against Meko 1.20261207.0</div></div>
+        <div class="card"><div class="muted">Secret Leak Rate</div><div class="kpi">0</div><div class="muted">Structured v2 regex + key scrub</div></div>
+      </div>
+    </div>
+    <div class="footer"><span>Cyril Blyseth &middot; github.com/autonomouscereal</span><span>Slide 1 / 8</span></div>
+  </section>
+
+  <!-- Slide 2 -->
+  <section class="slide">
+    <div class="topbar"><span>01 &middot; Problem &amp; Heritage</span><span class="tag">Why Shared Context Matters</span></div>
+    <div>
+      <h2>Every Coding Agent Starts Cold &mdash; Unless Memory Is Infrastructure</h2>
+      <div class="grid-2" style="margin-top: 12px;">
+        <div class="card">
+          <h3>Before: Context Silos Across Tools</h3>
+          <ul>
+            <li>Claude Code designs an endpoint in the terminal, Codex writes implementation from zero, and Hermes reviews without the agreed invariants.</li>
+            <li>Team ADRs get duplicated into drifting <code>CLAUDE.md</code>, <code>AGENTS.md</code>, and <code>.cursorrules</code> files.</li>
+            <li>Accidental secrets in tool outputs leak into shared transcripts unless intercepted at ingest.</li>
+            <li>Unverified single-turn guesses pollute shared team knowledge without corroboration.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Grounded in Production PG Blueprint</h3>
+          <ul>
+            <li>Built on Cyril Blyseth&rsquo;s open-source <code>agent-memory-blueprint</code> (running continuously since May 2026: <strong>1.88M+ events</strong>, <strong>2,137 project spaces</strong> on PostgreSQL 16 + pgvector).</li>
+            <li>Brings zero-block <code>python -I -S</code> isolated spool hooks, v2 secret redaction, and certified promotion directly to <strong>Yugabyte Meko</strong>.</li>
+            <li><code>src/pg_blueprint_adapter.py</code> syncs existing PostgreSQL/pgvector spaces and human certifications straight into Meko datapacks.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="footer"><span>Memory Blueprint &times; Yugabyte Meko</span><span>Slide 2 / 8</span></div>
+  </section>
+
+  <!-- Slide 3 -->
+  <section class="slide">
+    <div class="topbar"><span>02 &middot; Architecture</span><span class="tag">Non-Blocking End-to-End Pipeline</span></div>
+    <div>
+      <h2>Fail-Open Capture &rarr; Secret Redaction &rarr; Shared Meko Context</h2>
+      <svg viewBox="0 0 1180 410" style="width:100%;height:auto;margin-top:8px;">
+        <rect x="10" y="25" width="230" height="72" rx="12" fill="#fff" stroke="#5236ff" stroke-width="2"/>
+        <text x="125" y="57" text-anchor="middle" font-size="16" font-weight="700" fill="#171614">Claude Code Hooks</text>
+        <text x="125" y="79" text-anchor="middle" font-size="12" fill="#5f5b53">UserPrompt / PostTool / Stop</text>
+
+        <rect x="10" y="122" width="230" height="72" rx="12" fill="#fff" stroke="#5236ff" stroke-width="2"/>
+        <text x="125" y="154" text-anchor="middle" font-size="16" font-weight="700" fill="#171614">Codex CLI Hooks</text>
+        <text x="125" y="176" text-anchor="middle" font-size="12" fill="#5f5b53">Exec / Stop JSON stdin</text>
+
+        <rect x="10" y="219" width="230" height="72" rx="12" fill="#fff" stroke="#5236ff" stroke-width="2"/>
+        <text x="125" y="251" text-anchor="middle" font-size="16" font-weight="700" fill="#171614">Hermes &amp; Cursor</text>
+        <text x="125" y="273" text-anchor="middle" font-size="12" fill="#5f5b53">Shared Datapack Bridge</text>
+
+        <rect x="10" y="316" width="230" height="72" rx="12" fill="#edeaff" stroke="#5236ff" stroke-width="2"/>
+        <text x="125" y="348" text-anchor="middle" font-size="16" font-weight="700" fill="#4a2ef5">PostgreSQL Blueprint</text>
+        <text x="125" y="370" text-anchor="middle" font-size="12" fill="#4a2ef5">agent_memory_events sync</text>
+
+        <line x1="240" y1="61" x2="310" y2="165" stroke="#5f5b53" stroke-width="2.2"/>
+        <line x1="240" y1="158" x2="310" y2="175" stroke="#5f5b53" stroke-width="2.2"/>
+        <line x1="240" y1="255" x2="310" y2="185" stroke="#5f5b53" stroke-width="2.2"/>
+        <line x1="240" y1="352" x2="590" y2="352" stroke="#5236ff" stroke-width="2.2"/>
+
+        <rect x="310" y="100" width="240" height="150" rx="14" fill="#fff" stroke="#171614" stroke-width="2"/>
+        <text x="430" y="138" text-anchor="middle" font-size="16" font-weight="700">meko_spool_hook.py</text>
+        <text x="430" y="164" text-anchor="middle" font-size="13" fill="#5f5b53">python -I -S (stdlib only)</text>
+        <text x="430" y="186" text-anchor="middle" font-size="13" fill="#5f5b53">Strips secret env vars</text>
+        <text x="430" y="208" text-anchor="middle" font-size="13" fill="#5f5b53">Atomic fsync &rarr; logs/inbox</text>
+        <text x="430" y="232" text-anchor="middle" font-size="13" font-weight="700" fill="#0d7a47">Always exits 0</text>
+
+        <line x1="550" y1="175" x2="595" y2="175" stroke="#171614" stroke-width="2.5"/>
+
+        <rect x="595" y="75" width="265" height="215" rx="14" fill="#171614"/>
+        <text x="727" y="110" text-anchor="middle" font-size="16" font-weight="700" fill="#fff">meko_bridge.py &amp; Writer</text>
+        <text x="727" y="138" text-anchor="middle" font-size="13" fill="#c4b5fd">1. v2 Secret Regex + Key Redact</text>
+        <text x="727" y="164" text-anchor="middle" font-size="13" fill="#c4b5fd">2. Compact &gt;12KB w/ SHA-256</text>
+        <text x="727" y="190" text-anchor="middle" font-size="13" fill="#c4b5fd">3. Deterministic Turn Seed</text>
+        <text x="727" y="216" text-anchor="middle" font-size="13" fill="#c4b5fd">4. Corroboration Gate (&ge;2)</text>
+        <text x="727" y="242" text-anchor="middle" font-size="13" fill="#c4b5fd">5. SHA-256 Artifact Verify</text>
+        <text x="727" y="268" text-anchor="middle" font-size="13" fill="#86efac">Retry Spool &rarr; logs/pending</text>
+
+        <line x1="860" y1="180" x2="905" y2="180" stroke="#5236ff" stroke-width="3"/>
+
+        <rect x="905" y="30" width="265" height="350" rx="16" fill="#5236ff"/>
+        <text x="1037" y="68" text-anchor="middle" font-size="19" font-weight="800" fill="#fff">Yugabyte Meko /mcp</text>
+        <rect x="925" y="90" width="225" height="52" rx="10" fill="rgba(255,255,255,0.16)"/>
+        <text x="1037" y="121" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">Project / Folder / Datapack</text>
+        <rect x="925" y="154" width="225" height="52" rx="10" fill="rgba(255,255,255,0.16)"/>
+        <text x="1037" y="185" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">Knowledge Base (ADRs)</text>
+        <rect x="925" y="218" width="225" height="52" rx="10" fill="rgba(255,255,255,0.16)"/>
+        <text x="1037" y="249" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">Conversations + Memories</text>
+        <rect x="925" y="282" width="225" height="52" rx="10" fill="rgba(255,255,255,0.16)"/>
+        <text x="1037" y="313" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">Collective Promote + Artifacts</text>
+        <text x="1037" y="362" text-anchor="middle" font-size="13" fill="#e9e4ff">100% Contract-Verified</text>
+      </svg>
+    </div>
+    <div class="footer"><span>Memory Blueprint &times; Yugabyte Meko</span><span>Slide 3 / 8</span></div>
+  </section>
+
+  <!-- Slide 4 -->
+  <section class="slide">
+    <div class="topbar"><span>03 &middot; Depth of Meko Usage</span><span class="tag">All Context Layers Live</span></div>
+    <div>
+      <h2>Every Meko Context Surface Integrated &amp; Tested Live</h2>
+      <table>
+        <thead><tr><th>Meko Subsystem</th><th>MCP Tools Exercised</th><th>Production Safeguard Added</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Projects &amp; Spaces</strong></td><td><code>project_list</code>, <code>project_create</code>, <code>project_describe</code>, <code>project_add_datapack</code>, <code>project_stats</code></td><td>Automatic workspace slugging &rarr; isolated project/folder datapack</td></tr>
+          <tr><td><strong>Knowledge Base</strong></td><td><code>knowledgebase_upload_document</code>, <code>knowledgebase_document_status</code>, <code>knowledgebase_search</code></td><td>Redacted multipart upload + status poll until <code>state == "completed"</code></td></tr>
+          <tr><td><strong>Conversations</strong></td><td><code>conversation_create</code>, <code>conversation_add_message</code>, <code>conversation_get</code></td><td>Deterministic <code>seed</code>, structured <code>reasoning</code> &amp; <code>plan</code>; zero duplicates</td></tr>
+          <tr><td><strong>Memories &amp; Learning</strong></td><td><code>memory_add</code>, <code>memory_get_all</code> (<code>promoted=True</code>), <code>memory_promote</code></td><td>2-agent corroboration gate + <code>certified_by</code> promotion + paging</td></tr>
+          <tr><td><strong>Verified Artifacts</strong></td><td><code>artifact_put</code>, <code>artifact_get</code></td><td>Local SHA-256 check on upload + full byte verification on read-back</td></tr>
+          <tr><td><strong>Context &amp; Metrics</strong></td><td><code>context_search</code>, <code>datapack_describe</code>, <code>datapack_metrics</code></td><td>Enveloped error surfacing, top-10 reader cap, abstention threshold</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="footer"><span>Verified against live Meko 1.20261207.0</span><span>Slide 4 / 8</span></div>
+  </section>
+
+  <!-- Slide 5 -->
+  <section class="slide">
+    <div class="topbar"><span>04 &middot; Live ADLC Run</span><span class="tag">Datapack: billing-adlc-3acfbefe</span></div>
+    <div>
+      <h2>4-Agent Lifecycle Walkthrough (Design &rarr; Code &rarr; Review &rarr; Merge)</h2>
+      <div class="grid-4" style="margin-top: 12px;">
+        <div class="card">
+          <h3>1. Design (Claude)</h3>
+          <p class="muted">Indexes <code>ADR-001-billing-idempotency.md</code> into Meko KB (<code>completed</code>).</p>
+          <ul>
+            <li>Persists design rule + reasoning</li>
+            <li>Scrubs leaked <code>ghp_...</code> &amp; <code>api_key</code></li>
+            <li>Stores verified <code>charge_spec.md</code> (193 B)</li>
+            <li>Corroborators: 1/2 (pending)</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>2. Code (Codex)</h3>
+          <p class="muted">Starts fresh session; recalls ADR + Claude design decision.</p>
+          <ul>
+            <li>Best recall score: <strong>0.9972</strong></li>
+            <li>Implements <code>amount_cents: int</code>, <code>X-Idempotency-Key</code>, 403 guard</li>
+            <li>Stores verified <code>billing_charge.py</code> (1,055 B)</li>
+            <li>Corroborates (2/2) &rarr; <span class="badge-ok">PROMOTED</span></li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>3. Review (Hermes)</h3>
+          <p class="muted">Audits code vs. promoted collective knowledge + KB.</p>
+          <ul>
+            <li>Cold start code: <span class="badge-no">0 / 4 ADR</span></li>
+            <li>Meko-grounded code: <span class="badge-ok">4 / 4 ADR</span></li>
+            <li>Verifies artifact SHA-256 hashes</li>
+            <li>Saves verified <code>review_report.md</code></li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>4. Merge &amp; PG Sync</h3>
+          <p class="muted">Replays certified Postgres blueprint row via <code>Antigravity</code>.</p>
+          <ul>
+            <li><code>pg_blueprint_sync</code>: 1/1 promoted</li>
+            <li>Collective memories: <strong>1 listed</strong></li>
+            <li>Project artifacts: <strong>3/3 SHA-256 OK</strong></li>
+            <li>Total trace hops: <strong>13 steps</strong></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="footer"><span>Real capture from docs/data/demo_trace.json</span><span>Slide 5 / 8</span></div>
+  </section>
+
+  <!-- Slide 6 -->
+  <section class="slide">
+    <div class="topbar"><span>05 &middot; Governance &amp; Safety</span><span class="tag">Fail-Closed by Construction</span></div>
+    <div>
+      <h2>Security Hygiene, Corroboration &amp; Offline Resilience</h2>
+      <div class="grid-2" style="margin-top: 12px;">
+        <div class="card">
+          <h3>Live Secret Redaction Proof</h3>
+          <pre>Input event text:
+"ADR-001 Design Decision... api_key=demo_secret_999 token=ghp_1234567890abcdef1234"
+
+Stored in live Meko memory (222d6a6e...):
+"ADR-001 Design Decision... api_key=[REDACTED] token=[REDACTED_TOKEN]"</pre>
+          <ul>
+            <li><code>meko_spool_hook.py</code> runs in isolated <code>python -I -S</code> and never captures secret env vars.</li>
+            <li>Non-secret counters like <code>token_count=400</code> are preserved cleanly.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Contract Enforcement &amp; Promotion Gate</h3>
+          <ul>
+            <li><strong>Uncovered Live Bug Fixed:</strong> Meko returns promoted rows under <code>promoted_memories</code>; fixed both client and mock contract tests so live &amp; CI stay aligned.</li>
+            <li><strong>Tool Error Visibility:</strong> Client surfaces Meko <code>{error, detail}</code> &amp; <code>isError</code> payloads instead of silently returning success.</li>
+            <li><strong>Spool-and-Replay:</strong> Outages atomically enqueue to disk and drain cleanly on reconnect with 0 lost events.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="footer"><span>Memory Blueprint &times; Yugabyte Meko</span><span>Slide 6 / 8</span></div>
+  </section>
+
+  <!-- Slide 7 -->
+  <section class="slide">
+    <div class="topbar"><span>06 &middot; Live Benchmark</span><span class="tag">Measured Against Meko 1.20261207.0</span></div>
+    <div>
+      <h2>Quantitative Evaluation &amp; Test Evidence</h2>
+      <div class="grid-3" style="margin-top: 12px;">
+        <div class="card"><div class="muted">ADR Compliance Rate</div><div class="kpi ok">100.0%</div><div class="muted">Up from 0.0% cold-start baseline (4/4 invariants passing)</div></div>
+        <div class="card"><div class="muted">Live Suite Result</div><div class="kpi ok">8 / 8 OK</div><div class="muted">0 failures, 0 skipped on Meko 1.20261207.0 in 4.497s</div></div>
+        <div class="card"><div class="muted">Context Relevance</div><div class="kpi ok">75%</div><div class="muted">Best semantic score 0.9972 (Codex), 0.8811 (Hermes)</div></div>
+      </div>
+      <table style="margin-top: 20px;">
+        <thead><tr><th>Metric / Signal</th><th>Measured Value (Live Run)</th><th>Source in Meko / Telemetry</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Datapack Token Savings</strong></td><td><strong>1,600 saved / 5,400 sent (23%)</strong></td><td><code>datapack_metrics.context_efficiency</code> (memory saved 800 &rarr; 1,800)</td></tr>
+          <tr><td><strong>Artifacts Stored &amp; Verified</strong></td><td><strong>3 / 3 (1,603 bytes)</strong></td><td><code>artifact_put</code> + <code>artifact_get</code> byte-identical SHA-256</td></tr>
+          <tr><td><strong>Knowledge Base Indexing</strong></td><td><strong>1 file (<code>completed</code>)</strong></td><td><code>ADR-001-billing-idempotency.md</code> (5 chunks)</td></tr>
+          <tr><td><strong>PostgreSQL Blueprint Sync</strong></td><td><strong>1 / 1 promoted</strong></td><td><code>pg_blueprint_adapter.sync_records_to_meko</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="footer"><span>Run: 2026-12-08T22:12:34Z &middot; billing-adlc-3acfbefe</span><span>Slide 7 / 8</span></div>
+  </section>
+
+  <!-- Slide 8 -->
+  <section class="slide dark">
+    <div class="topbar"><span>07 &middot; Reproduce &amp; Try Live</span><span class="tag">Open Source MIT / Apache-2.0 Compatible</span></div>
+    <div>
+      <h2>Drop Into Claude Code, Codex, Hermes, or Cursor in 60 Seconds</h2>
+      <pre># 1. Verify full suite offline or live against Meko MCP
+python -m unittest discover -s tests -v
+MEKO_LIVE_URL=http://127.0.0.1:7777/mcp python -m unittest discover -s tests -v
+
+# 2. Run the 4-agent ADLC lifecycle &amp; export telemetry for the Web Trace Explorer
+python scripts/adlc_lifecycle_demo.py --endpoint http://127.0.0.1:7777/mcp
+
+# 3. Sync existing PostgreSQL agent-memory-blueprint rows to Meko
+python -m src.cli --json pg-sync --pg-dsn "$PG_DSN" --project-name MyTeamADLC</pre>
+      <div class="grid-2" style="margin-top: 24px;">
+        <div class="card"><h3>Interactive Trace Explorer</h3><p class="muted"><code>docs/index.html</code> (GitHub Pages ready) &mdash; inspect all 13 live ADLC hops, secret scrub diffs, and token efficiency charts.</p></div>
+        <div class="card"><h3>Repository</h3><p class="muted"><code>github.com/autonomouscereal/memory-blueprint-meko</code><br/>Complete CLI, isolated hooks, PostgreSQL bridge, ADRs, and tests.</p></div>
+      </div>
+    </div>
+    <div class="footer"><span>Thank you &middot; Yugabyte ContextCon 2026</span><span>Slide 8 / 8</span></div>
+  </section>
+
+</body>
+</html>
